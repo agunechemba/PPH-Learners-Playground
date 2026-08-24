@@ -1,7 +1,7 @@
-/* PrismJS 1.29.0 - Core, Markup, CSS, and JavaScript */
+/* PrismJS 1.29.0 - Complete with HTML, CSS, and JavaScript support */
 var _self = (typeof window !== 'undefined') ? window : ((typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) ? self : {});
 
-var Prism = (function(_self){
+var Prism = (function(_self) {
     var lang = /(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i;
     var uniqueId = 0;
 
@@ -18,12 +18,29 @@ var Prism = (function(_self){
                     return tokens.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\u00a0/g, ' ');
                 }
             },
-            type: function (o) { return Object.prototype.toString.call(o).slice(8, -1); },
-            objId: function (obj) {
+            type: function(o) { return Object.prototype.toString.call(o).slice(8, -1); },
+            objId: function(obj) {
                 if (!obj['__id']) {
                     Object.defineProperty(obj, '__id', { value: ++uniqueId });
                 }
                 return obj['__id'];
+            },
+            clone: function deepClone(o) {
+                var type = _.util.type(o);
+                switch (type) {
+                    case 'Object':
+                        var clone = {};
+                        for (var key in o) {
+                            if (o.hasOwnProperty(key)) {
+                                clone[key] = deepClone(o[key]);
+                            }
+                        }
+                        return clone;
+                    case 'Array':
+                        return o.map(function(v) { return deepClone(v); });
+                    default:
+                        return o;
+                }
             }
         },
         languages: {
@@ -31,12 +48,14 @@ var Prism = (function(_self){
             plaintext: {},
             text: {},
             txt: {},
-            extend: function (id, redef) {
+            extend: function(id, redef) {
                 var lang = _.util.clone(_.languages[id]);
-                for (var key in redef) { lang[key] = redef[key]; }
+                for (var key in redef) {
+                    lang[key] = redef[key];
+                }
                 return lang;
             },
-            insertBefore: function (inside, before, insert, root) {
+            insertBefore: function(inside, before, insert, root) {
                 root = root || _.languages;
                 var grammar = root[inside];
                 var ret = {};
@@ -44,10 +63,14 @@ var Prism = (function(_self){
                     if (grammar.hasOwnProperty(token)) {
                         if (token == before) {
                             for (var newToken in insert) {
-                                if (insert.hasOwnProperty(newToken)) { ret[newToken] = insert[newToken]; }
+                                if (insert.hasOwnProperty(newToken)) {
+                                    ret[newToken] = insert[newToken];
+                                }
                             }
                         }
-                        if (!insert.hasOwnProperty(token)) { ret[token] = grammar[token]; }
+                        if (!insert.hasOwnProperty(token)) {
+                            ret[token] = grammar[token];
+                        }
                     }
                 }
                 return root[inside] = ret;
@@ -58,7 +81,8 @@ var Prism = (function(_self){
                 for (var i in o) {
                     if (o.hasOwnProperty(i)) {
                         callback.call(o, i, o[i], type || i);
-                        var property = o[i], propertyType = _.util.type(property);
+                        var property = o[i],
+                            propertyType = _.util.type(property);
                         if (propertyType === 'Object' && !visited[objId(property)]) {
                             visited[objId(property)] = true;
                             DFS(property, callback, null, visited);
@@ -71,8 +95,10 @@ var Prism = (function(_self){
             }
         },
         plugins: {},
-        highlightAll: function (async, callback) { _.highlightAllUnder(document, async, callback); },
-        highlightAllUnder: function (container, async, callback) {
+        highlightAll: function(async, callback) {
+            _.highlightAllUnder(document, async, callback);
+        },
+        highlightAllUnder: function(container, async, callback) {
             var env = {
                 callback: callback,
                 container: container,
@@ -83,10 +109,18 @@ var Prism = (function(_self){
                 _.highlightElement(element, async === true, env.callback);
             }
         },
-        highlightElement: function (element, async, callback) {
+        highlightElement: function(element, async, callback) {
             var language = 'markup';
             var grammar = _.languages[language];
             var code = element.textContent;
+
+            // Try to detect language from class
+            var className = element.className || '';
+            var match = lang.exec(className);
+            if (match) {
+                language = match[1];
+                grammar = _.languages[language] || _.languages[_.languages[language] ? language : 'markup'];
+            }
 
             var env = {
                 element: element,
@@ -105,20 +139,24 @@ var Prism = (function(_self){
 
             callback && callback.call(element);
         },
-        highlight: function (text, grammar, language) {
+        highlight: function(text, grammar, language) {
             var env = { code: text, grammar: grammar, language: language };
             env.tokens = _.tokenize(env.code, env.grammar);
             return Token.stringify(_.util.encode(env.tokens), env.language);
         },
-        tokenize: function (text, grammar) {
+        tokenize: function(text, grammar) {
             var strArr = [text];
             var rest = grammar.rest;
             if (rest) {
-                for (var token in rest) { grammar[token] = rest[token]; }
+                for (var token in rest) {
+                    grammar[token] = rest[token];
+                }
                 delete grammar.rest;
             }
             tokenLoop: for (var token in grammar) {
-                if (!grammar.hasOwnProperty(token) || !grammar[token]) { continue; }
+                if (!grammar.hasOwnProperty(token) || !grammar[token]) {
+                    continue;
+                }
                 var patterns = grammar[token];
                 patterns = Array.isArray(patterns) ? patterns : [patterns];
                 for (var j = 0; j < patterns.length; ++j) {
@@ -128,27 +166,34 @@ var Prism = (function(_self){
                         greedy = !!pattern.greedy,
                         lookbehindLength = 0,
                         alias = pattern.alias;
-
                     var regex = pattern.pattern || pattern;
                     for (var i = 0; i < strArr.length; i++) {
                         var str = strArr[i];
-                        if (strArr.length > text.length) { break tokenLoop; }
-                        if (str instanceof Token) { continue; }
-                        
+                        if (strArr.length > text.length) {
+                            break tokenLoop;
+                        }
+                        if (str instanceof Token) {
+                            continue;
+                        }
                         var match = regex.exec(str);
                         if (match) {
-                            if (lookbehind) { lookbehindLength = match[1].length; }
+                            if (lookbehind) {
+                                lookbehindLength = match[1] ? match[1].length : 0;
+                            }
                             var from = match.index + lookbehindLength,
                                 matchStr = match[0].slice(lookbehindLength),
                                 to = from + matchStr.length,
                                 before = str.slice(0, from),
                                 after = str.slice(to);
-
                             var args = [i, 1];
-                            if (before) { args.push(before); }
+                            if (before) {
+                                args.push(before);
+                            }
                             var wrapped = new Token(token, inside ? _.tokenize(matchStr, inside) : matchStr, alias, matchStr);
                             args.push(wrapped);
-                            if (after) { args.push(after); }
+                            if (after) {
+                                args.push(after);
+                            }
                             Array.prototype.splice.apply(strArr, args);
                         }
                     }
@@ -168,8 +213,14 @@ var Prism = (function(_self){
     }
 
     Token.stringify = function stringify(o, language) {
-        if (typeof o == 'string') { return o; }
-        if (Array.isArray(o)) { return o.map(function (v) { return stringify(v, language); }).join(''); }
+        if (typeof o == 'string') {
+            return o;
+        }
+        if (Array.isArray(o)) {
+            return o.map(function(v) {
+                return stringify(v, language);
+            }).join('');
+        }
 
         var env = {
             type: o.type,
@@ -193,11 +244,13 @@ var Prism = (function(_self){
         return '<' + env.tag + ' class="' + env.classes.join(' ') + '"' + attributes + '>' + env.content + '</' + env.tag + '>';
     };
 
-    // --- LANGUAGE DEFINITIONS ---
-    
-    // MARKUP (HTML)
+    // ============================================
+    // LANGUAGE DEFINITIONS
+    // ============================================
+
+    // ----- MARKUP (HTML) -----
     _.languages.markup = {
-        'comment': /<![\s\S]*?-->/,
+        'comment': /<!--[\s\S]*?-->/,
         'prolog': /<\?[\s\S]*?\?>/,
         'doctype': /<!DOCTYPE[\s\S]*?>/i,
         'cdata': /<!\[CDATA\[[\s\S]*?\]\]>/i,
@@ -207,42 +260,93 @@ var Prism = (function(_self){
             inside: {
                 'tag': {
                     pattern: /^<\/?[^\s>\/]+/i,
-                    inside: { 'punctuation': /^<\/?/, 'namespace': /^[^\s>\/:]+:/ }
+                    inside: {
+                        'punctuation': /^<\/?/,
+                        'namespace': /^[^\s>\/:]+:/
+                    }
                 },
                 'attr-value': {
                     pattern: /=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+)/i,
-                    inside: { 'punctuation': [ /^=/, /"|'/ ] }
+                    inside: {
+                        'punctuation': [/^=/, /"|'/]
+                    }
                 },
                 'punctuation': /\/?>/,
                 'attr-name': {
                     pattern: /[^\s>\/]+/,
-                    inside: { 'namespace': /^[^\s>\/:]+:/ }
+                    inside: {
+                        'namespace': /^[^\s>\/:]+:/
+                    }
                 }
             }
         },
         'entity': /&[\da-z]{1,8};/i
     };
 
-    // CSS
+    // ----- CSS -----
     _.languages.css = {
         'comment': /\/\*[\s\S]*?\*\//,
-        'atrule': { pattern: /@[\w-]+/i, inside: { 'punctuation': /[:;]/ } },
+        'atrule': {
+            pattern: /@[\w-]+(?:[^{;]*?)(?:{[\s\S]*?}|;)/i,
+            inside: {
+                'rule': /@[\w-]+/
+            }
+        },
         'url': /url\((?:(["'])(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1|.*?)\)/i,
         'selector': /[^{}\s][^{}]*(?=\s*\{)/,
-        'string': { pattern: /("|')(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/, greedy: true },
-        'property': /[-_a-z0-9]+(?=\s*:)/i,
-        'punctuation': /[(){};:]/
+        'string': {
+            pattern: /("|')(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/,
+            greedy: true
+        },
+        'property': /[-_a-z\xA0-\uFFFF][-\w\xA0-\uFFFF]*(?=\s*:)/i,
+        'important': /!important\b/i,
+        'function': /[-a-z0-9]+(?=\()/i,
+        'punctuation': /[(){};:,]/
     };
 
-    // JAVASCRIPT
-    _.languages.javascript = _.languages.extend('markup', {
-        'keyword': /\b(as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|var|void|while|with|yield)\b/,
-        'number': /\b(0x[\da-f]+|0b[01]+|0o[0-7]+|\d+\.?\d*([eE][+-]?\d+)?|\.\d+([eE][+-]?\d+)?|NaN|Infinity)\b/,
-        'function': /\w+(?=\()/,
-        'operator': /-[-+]=?|=[=>]?|!={1,2}|>{1,3}=?|<{1,2}=?|&&?|\|\|?|\?|\*=?|\/=?|%=?|\^=?|~=?|:|\./
+    // Add CSS to markup (for inline styles)
+    _.languages.insertBefore('markup', 'tag', {
+        'style': {
+            pattern: /(<style[\s\S]*?>)[\s\S]*?(?=<\/style>)/i,
+            lookbehind: true,
+            inside: _.languages.css
+        }
+    });
+
+    // ----- JAVASCRIPT -----
+    _.languages.javascript = {
+        'comment': [
+            /\/\*[\s\S]*?\*\//,
+            /\/\/.*/
+        ],
+        'string': {
+            pattern: /(^|[^\\])("|')(?:\\.|[^"\\])*?\2/,
+            lookbehind: true,
+            greedy: true
+        },
+        'template-string': {
+            pattern: /`(?:\\[\s\S]|[^\\`])*`/,
+            greedy: true
+        },
+        'keyword': /\b(?:as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|var|void|while|with|yield)\b/,
+        'number': /\b(?:0x[\da-f]+|0b[01]+|0o[0-7]+|\d+\.?\d*(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?|NaN|Infinity)\b/i,
+        'function': /\b[a-z_]\w*(?=\()/i,
+        'operator': /[+\-*/%&|^!=<>]=?|&&|\|\||\?\?|\?\.|\.{3}|[~?:]/,
+        'punctuation': /[{}[\];(),.:]/
+    };
+
+    // Add JavaScript to markup (for script tags)
+    _.languages.insertBefore('markup', 'tag', {
+        'script': {
+            pattern: /(<script[\s\S]*?>)[\s\S]*?(?=<\/script>)/i,
+            lookbehind: true,
+            inside: _.languages.javascript
+        }
     });
 
     return _;
 })(_self);
 
-if (typeof module !== 'undefined' && module.exports) { module.exports = Prism; }
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = Prism;
+}

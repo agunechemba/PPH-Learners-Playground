@@ -1,185 +1,221 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>PPH Learners Playground</title>
-  <link rel="stylesheet" href="prism.css">
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PPH Learners Playground</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="prism.css" />
 </head>
 <body>
 
-<header>
-  <h1>PPH Learners Playground</h1>
-  <div class="controls">
-    <button id="runBtn">▶ Run</button>
-    <button id="downloadBtn">⬇ Download</button>
-  </div>
-</header>
-
-
-
-
-
-
-<div id="pph-external-loader-container">
-    <style>
-        #pph-loader-wrapper {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: #2c3e50; 
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 999999;
-            color: white;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            transition: opacity 1.2s ease-in-out, visibility 1.2s;
-        }
-
-        .pph-loader-inner { text-align: center; }
-
-        /* Book Animation */
-        .pph-book-graphic {
-            width: 54px; height: 38px;
-            position: relative; margin: 0 auto 25px;
-            border: 3px solid #ffffff; border-radius: 4px;
-        }
-
-        .pph-page-flip {
-            position: absolute; width: 27px; height: 34px;
-            top: 0; right: 0; background: #e67e22; 
-            transform-origin: left center;
-            animation: pphFlipAnim 1.8s infinite ease-in-out;
-            border-left: 1px solid rgba(0,0,0,0.2);
-        }
-
-        .pph-page-flip:nth-child(2) { animation-delay: 0.4s; }
-        .pph-page-flip:nth-child(3) { animation-delay: 0.8s; }
-
-        @keyframes pphFlipAnim {
-            0% { transform: rotateY(0deg); }
-            80%, 100% { transform: rotateY(-180deg); }
-        }
-
-        /* Progress Bar Styling */
-        .pph-progress-rail {
-            width: 260px; height: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 12px; margin: 20px auto; overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-
-        #pph-actual-bar {
-            width: 0%; height: 100%;
-            background: linear-gradient(90deg, #27ae60, #2ecc71);
-            transition: width 1.5s linear; /* Smooth crawling movement */
-        }
-
-        .pph-loading-msg { 
-            font-size: 1rem; 
-            color: #bdc3c7; 
-            margin: 0;
-            min-height: 1.2em; /* Prevents layout jump when text changes */
-        }
-        
-        .pph-title-text { 
-            font-size: 1.8rem; 
-            margin: 10px 0 8px 0; 
-            font-weight: bold; 
-            letter-spacing: 0.5px;
-        }
-    </style>
-
-    <div id="pph-loader-wrapper">
-        <div class="pph-loader-inner">
-            <div class="pph-book-graphic">
-                <div class="pph-page-flip"></div>
-                <div class="pph-page-flip"></div>
-                <div class="pph-page-flip"></div>
-            </div>
-            <div class="pph-title-text">PPH Learners Playground</div>
-            <p id="pph-status-msg" class="pph-loading-msg">Gathering your learning materials...</p>
-            <div class="pph-progress-rail">
-                <div id="pph-actual-bar"></div>
+    <!-- ====== LOADER ====== -->
+    <div id="pph-external-loader-container">
+        <style>
+            #pph-loader-wrapper {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: var(--loader-bg, #2c3e50);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 999999;
+                color: var(--loader-text, white);
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                transition: opacity 1.2s ease-in-out, visibility 1.2s;
+            }
+            .pph-loader-inner {
+                text-align: center;
+            }
+            .pph-book-graphic {
+                width: 54px;
+                height: 38px;
+                position: relative;
+                margin: 0 auto 25px;
+                border: 3px solid var(--loader-border, #ffffff);
+                border-radius: 4px;
+            }
+            .pph-page-flip {
+                position: absolute;
+                width: 27px;
+                height: 34px;
+                top: 0;
+                right: 0;
+                background: #e67e22;
+                transform-origin: left center;
+                animation: pphFlipAnim 1.8s infinite ease-in-out;
+                border-left: 1px solid rgba(0, 0, 0, 0.2);
+            }
+            .pph-page-flip:nth-child(2) {
+                animation-delay: 0.4s;
+            }
+            .pph-page-flip:nth-child(3) {
+                animation-delay: 0.8s;
+            }
+            @keyframes pphFlipAnim {
+                0% {
+                    transform: rotateY(0deg);
+                }
+                80%,
+                100% {
+                    transform: rotateY(-180deg);
+                }
+            }
+            .pph-progress-rail {
+                width: 260px;
+                height: 8px;
+                background: var(--loader-rail, rgba(255, 255, 255, 0.1));
+                border-radius: 12px;
+                margin: 20px auto;
+                overflow: hidden;
+                border: 1px solid var(--loader-rail-border, rgba(255, 255, 255, 0.05));
+            }
+            #pph-actual-bar {
+                width: 0%;
+                height: 100%;
+                background: linear-gradient(90deg, #27ae60, #2ecc71);
+                transition: width 1.5s linear;
+            }
+            .pph-loading-msg {
+                font-size: 1rem;
+                color: var(--loader-msg, #bdc3c7);
+                margin: 0;
+                min-height: 1.2em;
+            }
+            .pph-title-text {
+                font-size: 1.8rem;
+                margin: 10px 0 8px 0;
+                font-weight: bold;
+                letter-spacing: 0.5px;
+                color: var(--loader-title, white);
+            }
+        </style>
+        <div id="pph-loader-wrapper">
+            <div class="pph-loader-inner">
+                <div class="pph-book-graphic">
+                    <div class="pph-page-flip"></div>
+                    <div class="pph-page-flip"></div>
+                    <div class="pph-page-flip"></div>
+                </div>
+                <div class="pph-title-text">PPH Learners Playground</div>
+                <p id="pph-status-msg" class="pph-loading-msg">Gathering your learning materials...</p>
+                <div class="pph-progress-rail">
+                    <div id="pph-actual-bar"></div>
+                </div>
             </div>
         </div>
-    </div>
+        <script>
+            (function() {
+                const bar = document.getElementById('pph-actual-bar');
+                const status = document.getElementById('pph-status-msg');
+                const wrapper = document.getElementById('pph-loader-wrapper');
 
-    <script>
-        (function() {
-            const bar = document.getElementById('pph-actual-bar');
-            const status = document.getElementById('pph-status-msg');
-            const wrapper = document.getElementById('pph-loader-wrapper');
-            
-            let progress = 0;
-            const messages = [
-                "Setting up the sandbox...",
-                "Warming up the playground...",
-                "Organizing the modules...",
-                "Almost there, hang tight!"
-            ];
+                let progress = 0;
+                const messages = [
+                    "Setting up the sandbox...",
+                    "Warming up the playground...",
+                    "Organizing the modules...",
+                    "Almost there, hang tight!"
+                ];
 
-            // 1. Slow down the simulated progress bar movement
-            const simLoad = setInterval(() => {
-                if (progress < 90) {
-                    progress += Math.floor(Math.random() * 8) + 4; 
-                    bar.style.width = progress + '%';
-                    
-                    // Cycle through messages based on progress
-                    if (progress > 20 && progress < 50) status.innerText = messages[0];
-                    if (progress > 50 && progress < 75) status.innerText = messages[1];
-                    if (progress > 75) status.innerText = messages[2];
-                }
-            }, 1500); // Updates every 1.5 seconds
+                const simLoad = setInterval(() => {
+                    if (progress < 90) {
+                        progress += Math.floor(Math.random() * 8) + 4;
+                        bar.style.width = progress + '%';
+                        if (progress > 20 && progress < 50) status.innerText = messages[0];
+                        if (progress > 50 && progress < 75) status.innerText = messages[1];
+                        if (progress > 75) status.innerText = messages[2];
+                    }
+                }, 1500);
 
-            window.addEventListener('load', () => {
-                // Ensure the logic waits at least a moment even if the site loads instantly
-                setTimeout(() => {
-                    clearInterval(simLoad);
-                    bar.style.width = '100%';
-                    status.innerText = "Welcome! Let's start learning.";
-                    
-                    // THE 2 SECOND DELAY:
-                    // This keeps the "100%" bar and "Welcome" text visible for exactly 2 seconds
+                window.addEventListener('load', () => {
                     setTimeout(() => {
-                        wrapper.style.opacity = '0';
-                        wrapper.style.visibility = 'hidden';
-                        
-                        // Clean up the loader from the page after fade
-                        setTimeout(() => wrapper.remove(), 1200);
-                    }, 2000); 
-                }, 1000); 
-            });
-        })();
-    </script>
-</div>
+                        clearInterval(simLoad);
+                        bar.style.width = '100%';
+                        status.innerText = "Welcome! Let's start learning.";
 
-
-
-
-   
-<main>
-  <div class="editor-wrapper">
-    <div id="lineNumbers"></div>
-    <div class="code-area">
-      <pre id="highlighting" aria-hidden="true"><code class="language-markup" id="highlighting-content"></code></pre>
-      <textarea id="editor" spellcheck="false" wrap="off"></textarea>
+                        setTimeout(() => {
+                            wrapper.style.opacity = '0';
+                            wrapper.style.visibility = 'hidden';
+                            setTimeout(() => wrapper.remove(), 1200);
+                        }, 2000);
+                    }, 1000);
+                });
+            })();
+        </script>
     </div>
-  </div>
-  <iframe id="preview"></iframe>
-</main>
 
-<footer>
-    <a href="https://agunechemba.name.ng" target="_blank" style="text-decoration: none; color: inherit;">
-        Made by Agunechemba Ekene
-    </a>
-</footer>
+    <!-- ====== HEADER ====== -->
+    <header>
+        <h1>PPH Learners Playground</h1>
+        <div class="controls">
+            <button id="runBtn">▶ Run</button>
+            <button id="downloadBtn">⬇ Download</button>
+            <button id="resetBtn">↺ Reset</button>
+            <button id="themeToggleBtn">🌓</button>
+        </div>
+    </header>
 
+    <!-- ====== MAIN ====== -->
+    <main>
+        <!-- Editor Section -->
+        <div class="editor-section">
+            <!-- Tab Bar -->
+            <div class="tab-bar">
+                <button class="tab-btn active" data-tab="html">HTML</button>
+                <button class="tab-btn" data-tab="css">CSS</button>
+                <button class="tab-btn" data-tab="js">JavaScript</button>
+            </div>
 
-<script src="prism.js"></script>
-<script src="script.js"></script>
+            <!-- HTML Editor -->
+            <div class="editor-wrapper active" id="html-editor">
+                <div id="lineNumbers-html"></div>
+                <div class="code-area">
+                    <pre id="highlighting-html" aria-hidden="true"><code class="language-markup" id="highlighting-content-html"></code></pre>
+                    <textarea id="editor-html" spellcheck="false" wrap="off"></textarea>
+                </div>
+            </div>
+
+            <!-- CSS Editor -->
+            <div class="editor-wrapper" id="css-editor">
+                <div id="lineNumbers-css"></div>
+                <div class="code-area">
+                    <pre id="highlighting-css" aria-hidden="true"><code class="language-css" id="highlighting-content-css"></code></pre>
+                    <textarea id="editor-css" spellcheck="false" wrap="off"></textarea>
+                </div>
+            </div>
+
+            <!-- JavaScript Editor -->
+            <div class="editor-wrapper" id="js-editor">
+                <div id="lineNumbers-js"></div>
+                <div class="code-area">
+                    <pre id="highlighting-js" aria-hidden="true"><code class="language-javascript" id="highlighting-content-js"></code></pre>
+                    <textarea id="editor-js" spellcheck="false" wrap="off"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="preview-section">
+            <div class="preview-header">
+                <span>Preview</span>
+            </div>
+            <iframe id="preview"></iframe>
+        </div>
+    </main>
+
+    <!-- ====== FOOTER ====== -->
+    <footer>
+        <a href="https://agunechemba.name.ng" target="_blank" style="text-decoration: none; color: inherit;">
+            Made by Agunechemba Ekene
+        </a>
+    </footer>
+
+    <!-- ====== SCRIPTS ====== -->
+    <script src="prism.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>

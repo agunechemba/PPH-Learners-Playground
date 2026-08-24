@@ -1,1 +1,147 @@
-code[class*="language-"],pre[class*="language-"]{color:#000;background:0 0;font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;line-height:1.5}.token.comment{color:#708090}.token.punctuation{color:#999}.token.property,.token.tag,.token.boolean,.token.number,.token.constant,.token.symbol,.token.deleted{color:#905}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#690}.token.operator,.token.entity,.token.url,.token.variable{color:#a67f59}.token.atrule,.token.attr-value,.token.keyword{color:#07a}.token.function,.token.class-name{color:#dd4a68}.token.regex,.token.important{color:#e90}
+/* ===== PRISM THEME - Adapts to system theme ===== */
+:root {
+    /* Light theme colors */
+    --prism-comment: #708090;
+    --prism-punctuation: #999999;
+    --prism-property: #905;
+    --prism-tag: #905;
+    --prism-string: #690;
+    --prism-operator: #a67f59;
+    --prism-keyword: #07a;
+    --prism-function: #dd4a68;
+    --prism-class: #dd4a68;
+    --prism-background: #fafafa;
+    --prism-text: #000000;
+    --prism-selection: rgba(0, 0, 0, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --prism-comment: #6a9955;
+        --prism-punctuation: #888888;
+        --prism-property: #d19a66;
+        --prism-tag: #e06c75;
+        --prism-string: #98c379;
+        --prism-operator: #56b6c2;
+        --prism-keyword: #c678dd;
+        --prism-function: #61afef;
+        --prism-class: #e5c07b;
+        --prism-background: #1e1e1e;
+        --prism-text: #d4d4d4;
+        --prism-selection: rgba(255, 255, 255, 0.1);
+    }
+}
+
+:root[data-theme="dark"] {
+    --prism-comment: #6a9955;
+    --prism-punctuation: #888888;
+    --prism-property: #d19a66;
+    --prism-tag: #e06c75;
+    --prism-string: #98c379;
+    --prism-operator: #56b6c2;
+    --prism-keyword: #c678dd;
+    --prism-function: #61afef;
+    --prism-class: #e5c07b;
+    --prism-background: #1e1e1e;
+    --prism-text: #d4d4d4;
+    --prism-selection: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="light"] {
+    --prism-comment: #708090;
+    --prism-punctuation: #999999;
+    --prism-property: #905;
+    --prism-tag: #905;
+    --prism-string: #690;
+    --prism-operator: #a67f59;
+    --prism-keyword: #07a;
+    --prism-function: #dd4a68;
+    --prism-class: #dd4a68;
+    --prism-background: #fafafa;
+    --prism-text: #000000;
+    --prism-selection: rgba(0, 0, 0, 0.1);
+}
+
+/* ===== PRISM STYLES ===== */
+code[class*="language-"],
+pre[class*="language-"] {
+    color: var(--prism-text);
+    background: 0 0;
+    font-family: 'Consolas', 'Monaco', 'Andale Mono', 'Ubuntu Mono', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    tab-size: 2;
+}
+
+pre[class*="language-"] {
+    background: var(--prism-background);
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+    color: var(--prism-comment);
+    font-style: italic;
+}
+
+.token.punctuation {
+    color: var(--prism-punctuation);
+}
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.deleted {
+    color: var(--prism-property);
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+    color: var(--prism-string);
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.token.variable {
+    color: var(--prism-operator);
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+    color: var(--prism-keyword);
+}
+
+.token.function,
+.token.class-name {
+    color: var(--prism-function);
+}
+
+.token.regex,
+.token.important {
+    color: var(--prism-property);
+}
+
+/* Selection */
+code[class*="language-"]::selection,
+pre[class*="language-"]::selection,
+code[class*="language-"] ::selection,
+pre[class*="language-"] ::selection {
+    background: var(--prism-selection);
+}
+
+/* Inline code */
+:not(pre)>code[class*="language-"] {
+    background: var(--prism-background);
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+}
